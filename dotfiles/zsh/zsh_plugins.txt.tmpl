@@ -19,6 +19,6 @@ romkatv/powerlevel10k
 /Users/josh/dotfiles/zsh/modules/pyenv
 /Users/josh/dotfiles/zsh/modules/vimode
 /Users/josh/dotfiles/zsh/modules/zoxide
-{{ if and .extradeps (stat (joinPath .chezmoi.homeDir "dotfiles" "zsh" "modules" "work")) -}}
+{{ if (stat (joinPath .chezmoi.homeDir "dotfiles" "zsh" "modules" "work")) -}}
 {{ .chezmoi.homeDir }}/dotfiles/zsh/modules/work
 {{ end -}}
