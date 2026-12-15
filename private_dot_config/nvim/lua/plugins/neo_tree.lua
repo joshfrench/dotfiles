@@ -37,7 +37,7 @@ require('neo-tree').setup({
   filesystem = {
     use_libuv_file_watcher = true,
     filtered_items = {
-      always_show = { "dist", ".github", "posit", ".goreleaser.yaml", ".mockery.yaml" },
+      always_show = { "dist", ".github", ".goreleaser.yaml", ".mockery.yaml" },
     },
     window = {
       mappings = {
