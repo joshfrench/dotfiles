@@ -66,10 +66,14 @@ ZSH_AUTOSUGGEST_HIGHLIGHT_STYLE='fg=10'
 zsh_plugins=~/dotfiles/zsh/zsh_plugins
 fpath=(/opt/homebrew/opt/antidote/share/antidote/functions/ $fpath)
 autoload -Uz antidote
-if [[ ! ${zsh_plugins}.zsh -nt ${zsh_plugins}.txt ]]; then
-  antidote bundle <${zsh_plugins}.txt >|${zsh_plugins}.zsh
+# regenerate when the list changes or the bundle is missing/empty; write to a
+# temp file so a failed run (e.g. antidote not installed yet) can't leave an
+# empty bundle that looks up to date
+if (( $+functions[antidote] )) && [[ ! -s ${zsh_plugins}.zsh || ! ${zsh_plugins}.zsh -nt ${zsh_plugins}.txt ]]; then
+  antidote bundle <${zsh_plugins}.txt >|${zsh_plugins}.zsh.tmp && mv ${zsh_plugins}.zsh.tmp ${zsh_plugins}.zsh
+  rm -f ${zsh_plugins}.zsh.tmp
 fi
-source ${zsh_plugins}.zsh
+[[ -s ${zsh_plugins}.zsh ]] && source ${zsh_plugins}.zsh
 
 bindkey '^Z' foreground-vi
 bindkey "^A" beginning-of-line

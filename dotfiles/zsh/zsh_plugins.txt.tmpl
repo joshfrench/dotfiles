@@ -9,7 +9,6 @@ softmoth/zsh-vim-mode
 romkatv/powerlevel10k
 # jeffreytse/zsh-vi-mode
 
-/Users/josh/dotfiles/zsh/modules/autojump
 /Users/josh/dotfiles/zsh/modules/aliases
 /Users/josh/dotfiles/zsh/modules/direnv
 /Users/josh/dotfiles/zsh/modules/fzf
@@ -20,6 +19,6 @@ romkatv/powerlevel10k
 /Users/josh/dotfiles/zsh/modules/pyenv
 /Users/josh/dotfiles/zsh/modules/vimode
 /Users/josh/dotfiles/zsh/modules/zoxide
-{{ if .extradeps -}}
-/Users/josh/dotfiles/zsh/modules/posit
+{{ if (stat (joinPath .chezmoi.homeDir "dotfiles" "zsh" "modules" "work")) -}}
+{{ .chezmoi.homeDir }}/dotfiles/zsh/modules/work
 {{ end -}}

@@ -1,10 +1,10 @@
-{{ $email := promptStringOnce . "email" "email address" "joshfrench@gmail.com" -}}
-{{ $extradeps := promptBoolOnce . "extradeps" "install work-related packages" false -}}
+{{ $email := promptStringOnce . "email" "email address" -}}
+{{ $signingkey := promptStringOnce . "signingkey" "ssh signing public key (from 1Password)" -}}
 mode = "symlink"
 [merge]
   command = 'nvim'
   args = ['-d', '{{ `{{ .Destination }}` }}', '{{ `{{ .Source }}` }}']
 [data]
   email = {{ $email | quote }}
-  extradeps = {{ $extradeps }}
+  signingkey = {{ $signingkey | quote }}
   brew_prefix = {{ if eq .chezmoi.arch "arm64" }}'/opt/homebrew'{{ else }}'/usr/local'{{ end }}

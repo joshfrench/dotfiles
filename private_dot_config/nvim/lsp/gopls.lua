@@ -5,7 +5,7 @@ return {
   settings = {
     gopls = {
       gofumpt = true,
-      ['local'] = 'github.com/posit-hosted/',
+      ['local'] = 'github.com/docker/',
       buildFlags = { '-tags=e2e' },
 
       codelenses = {

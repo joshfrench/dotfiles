@@ -1,4 +1,6 @@
 #!/bin/sh
-echo "Enter password to allow chezmoi to change default shell to ${HOMEBREW_PREFIX}/bin/zsh:"
-sudo bash -c "echo ${HOMEBREW_PREFIX}/bin/zsh >> /etc/shells"
-chsh -s "${HOMEBREW_PREFIX}/bin/zsh"
+# chezmoi scripts don't inherit HOMEBREW_PREFIX from .zshenv, so ask brew.
+zsh_path="$(brew --prefix)/bin/zsh"
+echo "Enter password to allow chezmoi to change default shell to ${zsh_path}:"
+grep -qx "${zsh_path}" /etc/shells || sudo sh -c "echo ${zsh_path} >> /etc/shells"
+chsh -s "${zsh_path}"
