@@ -6,3 +6,6 @@ CLAUDE.md
 .claude/
 .serena/
 !.github/
+.terraform/
+*.tfstate
+*.tfstate.*
