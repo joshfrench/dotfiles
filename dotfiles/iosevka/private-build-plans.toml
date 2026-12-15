@@ -12,6 +12,7 @@ seven = "bend-serifless"
 nine = "straight-bar"
 zero = "slashed"
 g = "double-storey"
+percent = "rings-continuous-slash"
 
 [buildPlans.IosevkaCustom.weights.Regular]
 shape = 400
