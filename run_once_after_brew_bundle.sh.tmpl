@@ -4,4 +4,13 @@
 {{ if stat $brewfile -}}
 # brewfile hash: {{ include $brewfile | sha256sum }}
 {{ end -}}
+set -e
+
+# Homebrew refuses to load anything from third-party taps until it is trusted.
+# Trust only the specific items the Brewfile uses (keep in sync with it).
+brew tap hashicorp/tap
+brew tap terraform-linters/tap
+brew trust --formula hashicorp/tap/terraform hashicorp/tap/terraform-ls
+brew trust --cask terraform-linters/tap/tflint
+
 brew bundle --file {{ joinPath .chezmoi.homeDir "dotfiles" "Brewfile" }}
