@@ -55,6 +55,12 @@ require 'plugins.statuscol'
 vim.pack.add({ 'https://github.com/HiPhish/rainbow-delimiters.nvim' })
 require 'plugins.rainbow_delimiters'
 
+vim.pack.add({ 'https://github.com/MeanderingProgrammer/render-markdown.nvim' })
+require 'plugins.render_markdown'
+
+vim.pack.add({ 'https://github.com/folke/snacks.nvim' })
+require 'plugins.snacks'
+
 vim.pack.add({ 'https://github.com/SmiteshP/nvim-navic' })
 require 'plugins.navic'
 

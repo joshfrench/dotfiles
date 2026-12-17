@@ -8,8 +8,8 @@ vim.treesitter.query.add_directive("inject-go-tmpl!", function(_, _, bufnr, _, m
 end, {})
 
 local ensure = {
-  'bash', 'diff', 'dockerfile', 'fennel', 'go', 'gomod', 'gotmpl', 'hcl', 'javascript', 'json',
-  'lua', 'make', 'markdown', 'markdown_inline', 'query', 'regex', 'ruby',
+  'bash', 'diff', 'dockerfile', 'fennel', 'go', 'gomod', 'gotmpl', 'hcl', 'html', 'javascript', 'json',
+  'latex', 'lua', 'make', 'markdown', 'markdown_inline', 'query', 'regex', 'ruby',
   'terraform', 'toml', 'tsx', 'typescript', 'python', 'rust', 'vim', 'yaml'
 }
 
