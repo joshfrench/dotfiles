@@ -8,23 +8,32 @@ require('neo-tree').setup({
   source_selector = { winbar = true },
   default_component_configs = {
     indent = {
-      with_markers = false, with_expanders = true,
-      expander_collapsed = "", expander_expanded = "",
+      with_markers = false,
+      with_expanders = true,
+      expander_collapsed = "",
+      expander_expanded = "",
       expander_highlight = "NeoTreeExpander",
     },
     name = { trailing_slash = true },
     modified = { symbol = '·', highlight = 'NeoTreeModifiedSymbol' },
     git_status = {
       symbols = {
-        added = "", modified = "", deleted = "✖", renamed = "",
-        untracked = "?", ignored = "◌", unstaged = "~", staged = "+", conflict = "=",
+        added = "",
+        modified = "",
+        deleted = "✖",
+        renamed = "",
+        untracked = "?",
+        ignored = "◌",
+        unstaged = "~",
+        staged = "+",
+        conflict = "=",
       }
     },
   },
   event_handlers = {
-    { event = "file_opened", handler = function() require("neo-tree").close_all() end },
+    { event = "file_opened",  handler = function() require("neo-tree").close_all() end },
     { event = "file_renamed", handler = function(args) print(args.source, "renamed to", args.destination) end },
-    { event = "file_moved", handler = function(args) print(args.source, "moved to", args.destination) end },
+    { event = "file_moved",   handler = function(args) print(args.source, "moved to", args.destination) end },
     { event = "file_deleted", handler = function(path) print(path, "deleted") end },
   },
   window = {
@@ -43,14 +52,14 @@ require('neo-tree').setup({
       mappings = {
         ['F'] = function(_) require('fzf-lua').live_grep() end,
         ['/'] = 'noop',
-        [' '] = function(state)
-          local node = state.tree:get_node()
-          if node.type == 'directory' then
-            require 'neo-tree.sources.filesystem'.toggle_directory(state, node)
-          else
-            require 'neo-tree.sources.filesystem.commands'.open(state)
-          end
-        end,
+        -- [' '] = function(state)
+        --   local node = state.tree:get_node()
+        --   if node.type == 'directory' then
+        --     require 'neo-tree.sources.filesystem'.toggle_directory(state, node)
+        --   else
+        --     require 'neo-tree.sources.filesystem.commands'.open(state)
+        --   end
+        -- end,
         ['h'] = function(state)
           local node = state.tree:get_node()
           if node.type == 'directory' and node:is_expanded() then
