@@ -30,6 +30,84 @@ function gb() {
     if [[ -t 1 ]]; then git checkout "$branch"; else echo $branch; fi
 }
 
+function _wt_paths() {
+  local root=${WT_ROOT:-$HOME/dev/infra} repo dir
+  for repo in $root/*/.git(N:h); do
+    git -C $repo worktree list --porcelain | sed -n 's/^worktree //p' | while IFS= read -r dir; do
+      [[ $dir == $root/worktrees/* && -d $dir ]] && echo $dir
+    done
+  done
+}
+
+# remove worktrees whose PR is merged; dry run unless --apply
+function _wt_prune() {
+  local root=${WT_ROOT:-$HOME/dev/infra} apply=0 dir branch slug repo out line st n o ow me pr reason merged cwds action i
+  local -a rm_dirs rm_branches
+  [[ $1 == --apply ]] && apply=1
+  cwds=$(lsof -d cwd -Fn 2>/dev/null | sed -n 's/^n//p')
+  me=$(gh api user -q .login 2>/dev/null)
+  printf '%-8s %-40s %-16s %s\n' ACTION WORKTREE PR REASON
+  for dir in ${(f)"$(_wt_paths)"}; do
+    branch=$(git -C $dir symbolic-ref --short -q HEAD)
+    slug=$(git -C $dir remote get-url origin | sed -E 's#.*github.com[:/]##; s#\.git$##')
+    pr=- reason="no PR" merged=0 action=keep
+    if [[ -z $branch ]]; then
+      reason="detached HEAD"
+    elif ! out=$(gh pr list -R $slug --head $branch --state all --limit 20 --json number,state,headRefOid,headRepositoryOwner \
+        --jq '.[] | "\(.state) \(.number) \(.headRefOid) \(.headRepositoryOwner.login)"' 2>/dev/null); then
+      reason="gh failed"
+    else
+      for line in ${(f)out}; do
+        read -r st n o ow <<< $line
+        [[ $ow == $me || $ow == ${slug%%/*} ]] || continue
+        case $st in
+          MERGED)
+            pr="#$n merged"
+            if ! git -C $dir cat-file -e "$o^{commit}" 2>/dev/null; then reason="merged head not in local clone"
+            elif ! git -C $dir merge-base --is-ancestor HEAD $o; then reason="commits not in merged #$n"
+            else merged=1; break; fi ;;
+          OPEN) pr="#$n open"; reason="PR open" ;;
+          CLOSED) pr="#$n closed"; reason="PR closed, not merged" ;;
+        esac
+      done
+    fi
+    if (( merged )); then
+      if [[ -n $(git -C $dir status --porcelain) ]]; then reason="uncommitted or untracked files"
+      elif [[ -n $(print -r -- $cwds | awk -v d=$dir '$0 == d || index($0, d "/") == 1 { print; exit }') ]]; then reason="in use by a running process"
+      else action=REMOVE reason="merged, clean, nothing unpushed"; rm_dirs+=$dir; rm_branches+=$branch; fi
+    fi
+    printf '%-8s %-40s %-16s %s\n' $action ${dir#$root/worktrees/} $pr $reason
+  done
+  if (( ${#rm_dirs} == 0 )); then echo "nothing to prune"; return 0; fi
+  if (( ! apply )); then echo "dry run: ${#rm_dirs} to remove. Run 'wt prune --apply' to remove them."; return 0; fi
+  for (( i = 1; i <= ${#rm_dirs}; i++ )); do
+    repo=$(git -C ${rm_dirs[i]} rev-parse --path-format=absolute --git-common-dir)
+    git -C ${repo:h} worktree remove ${rm_dirs[i]} && git -C ${repo:h} branch -D ${rm_branches[i]}
+    dir=${rm_dirs[i]:h}
+    while [[ $dir == $root/worktrees/*/* ]]; do rmdir $dir 2>/dev/null || break; dir=${dir:h}; done
+  done
+}
+
+# git worktree (interactive): pick a worktree under $WT_ROOT/worktrees, open it in nvim
+function wt() {
+  [[ $1 == prune ]] && { shift; _wt_prune "$@"; return; }
+  local root=${WT_ROOT:-$HOME/dev/infra} dir rows selection label
+  rows=$(
+    _wt_paths | while IFS= read -r dir; do
+      printf '%s\t%-40s %-14s %-2s %s\n' \
+        $(git -C $dir log -1 --format=%ct) \
+        ${dir#$root/worktrees/} \
+        "$(git -C $dir log -1 --format=%cr)" \
+        "$([[ -n $(git -C $dir status --porcelain) ]] && echo '*')" \
+        "$(git -C $dir log -1 --format=%s)"
+    done | sort -rn | cut -f2-
+  )
+  if [[ -z $rows ]]; then echo "no worktrees under $root/worktrees" >&2; return 1; fi
+  selection=$(echo "$rows" | fzf --height=20% --select-1 --query="$1") &&
+    label=$(echo "$selection" | awk '{print $1}') &&
+    if [[ -t 1 ]]; then (cd $root/worktrees/$label && nvim .); else echo $root/worktrees/$label; fi
+}
+
 function aws_login() {
   local profile=$1 old login
   aws sts get-caller-identity &> /dev/null
