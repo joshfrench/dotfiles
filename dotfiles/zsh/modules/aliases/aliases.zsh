@@ -7,7 +7,6 @@ alias diff=colordiff
 alias cat=bat
 alias chrome='/Applications/Google\ Chrome.app/Contents/MacOS/Google\ Chrome'
 alias hk='heroku'
-alias clod='claude'
 
 k() {
   if [[ $1 == '-u' ]]; then
@@ -88,6 +87,16 @@ function _wt_prune() {
   done
 }
 
+# claude: inside the infra workspace run it in the infra sandbox, elsewhere on the host
+function clod() {
+  local root=${WT_ROOT:-$HOME/dev/infra}
+  if [[ $PWD == $root(|/*) ]]; then
+    sbx exec -it -w "$PWD" infra claude --dangerously-skip-permissions "$@" --add-dir $root
+  else
+    claude "$@"
+  fi
+}
+
 # git worktree (interactive): pick a worktree under $WT_ROOT/worktrees, open it in nvim
 function wt() {
   [[ $1 == prune ]] && { shift; _wt_prune "$@"; return; }
@@ -146,3 +155,23 @@ function ap() {
 
 # set pane-title for tmux use
 alias claude='printf "\033]2;claude\033\\" && command claude'
+
+ql() {
+  # Quick Look does not run JavaScript, so Mermaid diagrams stay as plain text.
+  # For a single markdown file, render it with the QLMarkdown CLI (Mermaid loaded
+  # from the CDN, so diagrams need internet) and open the HTML in the default browser.
+  if [[ $# -eq 1 && "${1:l}" == (*.md|*.markdown) && -f "$1" ]]; then
+    local out="${TMPDIR:-/tmp}/ql-$$-${1:t:r}.html"
+    /Applications/QLMarkdown.app/Contents/Resources/qlmarkdown_cli \
+      --inline-images on -o "$out" "$1" >/dev/null 2>&1 && open "$out"
+    return
+  fi
+  (qlmanage -p "$@" >& /dev/null &)
+  sleep 0.2
+  osascript -e 'tell application "System Events" to set frontmost of process "qlmanage" to true' 2>/dev/null
+}
+
+rb () {
+  ( cd "${WT_ROOT:-$HOME/dev/infra}/infra-agents" &&
+    clod --settings /home/agent/.config/infra-review-prs-v2/claude-settings.json "$@" )
+}
